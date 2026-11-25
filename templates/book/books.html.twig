@@ -1,0 +1,37 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Several books at once{% endblock %}
+
+{% block body %}
+    <h1>Several books at once</h1>
+    <p>Enter ISBN-10s or ISBN-13s, one per line or separated by commas. They are sent in one request,
+        and each ISBN counts as one call. Needs a Standard plan (up to 25 ISBNs), Pro (100) or Business (500).</p>
+    <form action="{{ path('books') }}" method="get" class="batch">
+        <textarea name="isbns" rows="5" placeholder="9780765302304&#10;0-7653-1756-7" aria-label="ISBNs" required>{{ text }}</textarea>
+        <button type="submit">Look up</button>
+    </form>
+
+    {% if error is defined %}
+        <p class="error">{{ error.message }}</p>
+    {% elseif books is defined %}
+        <p>{{ books|length }} of {{ asked|length }} found.</p>
+        {% if books %}
+            <table>
+                <thead><tr><th>ISBN-13</th><th>Title</th><th>By</th><th>Published</th></tr></thead>
+                <tbody>
+                    {% for book in books %}
+                        <tr>
+                            <td>{{ book.isbn13 ?? book.isbn10 ?? '-' }}</td>
+                            <td>{% if book.isbn13 or book.isbn10 %}<a href="{{ path('book', {isbn: book.isbn13 ?? book.isbn10}) }}">{{ book.title }}</a>{% else %}{{ book.title }}{% endif %}</td>
+                            <td>{{ (book.authors ?? [])|map(a => a.name)|join(', ') }}</td>
+                            <td>{{ book.publishDate ? book.publishDate|date('Y') : '-' }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+        {% if missing %}
+            <p class="missing">Not in the ISBNLab catalog: {{ missing|join(', ') }}</p>
+        {% endif %}
+    {% endif %}
+{% endblock %}

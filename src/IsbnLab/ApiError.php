@@ -19,13 +19,19 @@ final readonly class ApiError
     ) {
     }
 
-    public static function from(ApiException $e): self
+    /**
+     * @param bool $explainBadRequest show the API's explanation of a 400: a batch
+     *                                request has several reasons for one (an invalid
+     *                                ISBN, more ISBNs than the plan allows, too few
+     *                                calls left today)
+     */
+    public static function from(ApiException $e, bool $explainBadRequest = false): self
     {
         $status = $e->getCode();
         $detail = self::detail($e);
 
         $message = match ($status) {
-            400 => 'That is not a valid ISBN.',
+            400 => ($explainBadRequest ? $detail : null) ?? 'That is not a valid ISBN.',
             401 => 'The API token is missing or wrong. Set ISBNLAB_API_TOKEN in .env.local.',
             403 => $detail ?? 'Your ISBNLab plan does not include this.',
             404 => 'That book is not in the ISBNLab catalog.',

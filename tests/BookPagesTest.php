@@ -67,6 +67,61 @@ final class BookPagesTest extends WebTestCase
         self::assertSelectorTextContains('.error', 'needs a Standard or Pro plan');
     }
 
+    public function testTheBatchPageWithoutIsbnsShowsTheFormAndCallsNothing(): void
+    {
+        $client = static::createClient();
+        $api = new MockIsbnLab(static::getContainer());
+
+        $client->request('GET', '/books');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('textarea[name=isbns]');
+        self::assertSame([], $api->requests);
+    }
+
+    public function testTheBatchPageSendsEveryIsbnInOneRequestAndListsTheMisses(): void
+    {
+        $client = static::createClient();
+        $api = new MockIsbnLab(static::getContainer(), MockIsbnLab::json('books-batch.json'));
+
+        $client->request('GET', '/books', ['isbns' => "9780765302304\n978-0-00-000000-2, 9781234567897\n9780765302304"]);
+
+        self::assertResponseIsSuccessful();
+        self::assertCount(1, $api->requests);
+        $request = $api->requests[0]['request'];
+        self::assertSame('POST', $request->getMethod());
+        self::assertSame('/api/batch/book', $api->lastPath());
+        self::assertSame(['isbns' => ['9780765302304', '978-0-00-000000-2', '9781234567897']], json_decode((string) $request->getBody(), true));
+
+        self::assertSelectorTextContains('main', '2 of 3 found');
+        self::assertSelectorExists('table a[href="/book/9780765302304"]');
+        self::assertSelectorTextContains('table', 'The Gathering Storm');
+        self::assertSelectorTextContains('.missing', '9781234567897');
+        self::assertSelectorTextNotContains('.missing', '978-0-00-000000-2');
+    }
+
+    public function testTheBatchPageShowsTheApisReasonForABadRequest(): void
+    {
+        $client = static::createClient();
+        new MockIsbnLab(static::getContainer(), MockIsbnLab::error(400, 'Your plan allows up to 25 ISBNs per request.'));
+
+        $client->request('GET', '/books', ['isbns' => '9780765302304']);
+
+        self::assertResponseStatusCodeSame(400);
+        self::assertSelectorTextContains('.error', 'Your plan allows up to 25 ISBNs per request.');
+    }
+
+    public function testTheBatchPageOnTheFreePlan(): void
+    {
+        $client = static::createClient();
+        new MockIsbnLab(static::getContainer(), MockIsbnLab::error(403, 'This endpoint needs a Standard, Pro or Business plan.'));
+
+        $client->request('GET', '/books', ['isbns' => '9780765302304']);
+
+        self::assertResponseStatusCodeSame(403);
+        self::assertSelectorTextContains('.error', 'needs a Standard, Pro or Business plan');
+    }
+
     public function testAnAuthorPage(): void
     {
         $client = static::createClient();

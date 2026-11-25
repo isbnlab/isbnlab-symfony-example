@@ -7,6 +7,7 @@ use ISBNLab\Api\AuthorsApi;
 use ISBNLab\Api\BooksApi;
 use ISBNLab\Api\IsbnApi;
 use ISBNLab\ApiException;
+use ISBNLab\Model\BookBatchRequest;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -44,6 +45,40 @@ final class BookController extends AbstractController
         }
 
         return $this->render('book/show.html.twig', ['book' => $book]);
+    }
+
+    /**
+     * Several books in one request: Standard plan and above (up to 25 ISBNs, 100 on
+     * Pro, 500 on Business). Each ISBN counts as one call.
+     */
+    #[Route('/books', name: 'books', methods: ['GET'])]
+    public function books(Request $request): Response
+    {
+        $text = (string) $request->query->get('isbns', '');
+        $asked = array_values(array_unique(preg_split('/[\s,;]+/', $text, -1, \PREG_SPLIT_NO_EMPTY) ?: []));
+        if ([] === $asked) {
+            return $this->render('book/books.html.twig', ['text' => $text]);
+        }
+
+        try {
+            $found = $this->books->getBooksByIsbns(new BookBatchRequest(['isbns' => $asked]));
+        } catch (ApiException $e) {
+            $error = ApiError::from($e, explainBadRequest: true);
+
+            return $this->render('book/books.html.twig', ['text' => $text, 'error' => $error], new Response(status: $error->status));
+        }
+
+        // An ISBN the catalog lacks is left out of the response, so the books are
+        // matched to what was asked by ISBN (either form), not by position.
+        $key = static fn (?string $isbn): string => strtoupper((string) preg_replace('/[^0-9Xx]/', '', (string) $isbn));
+        $foundIsbns = [];
+        foreach ($found as $book) {
+            $foundIsbns[$key($book->getIsbn13())] = true;
+            $foundIsbns[$key($book->getIsbn10())] = true;
+        }
+        $missing = array_values(array_filter($asked, static fn (string $isbn): bool => !isset($foundIsbns[$key($isbn)])));
+
+        return $this->render('book/books.html.twig', ['text' => $text, 'books' => $found, 'asked' => $asked, 'missing' => $missing]);
     }
 
     /** ISBN-10, ISBN-13, EAN and ASIN for any valid ISBN: Free plan. */
