@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "a8cc6cce726ba554dc007f27fd11e351",
+    "content-hash": "4f3b51b5081d80dc92007e1d335b44bf",
     "packages": [
         {
             "name": "guzzlehttp/guzzle",
@@ -339,16 +339,16 @@
         },
         {
             "name": "isbnlab/isbnlab-php",
-            "version": "v0.6.0",
+            "version": "v0.7.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/isbnlab/isbnlab-php.git",
-                "reference": "f6f2813f6f22a3441faf9a276e14ca5fb1e81bb4"
+                "reference": "ea94673f43b9379e9fbcb706bb128247f7a8672d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/isbnlab/isbnlab-php/zipball/f6f2813f6f22a3441faf9a276e14ca5fb1e81bb4",
-                "reference": "f6f2813f6f22a3441faf9a276e14ca5fb1e81bb4",
+                "url": "https://api.github.com/repos/isbnlab/isbnlab-php/zipball/ea94673f43b9379e9fbcb706bb128247f7a8672d",
+                "reference": "ea94673f43b9379e9fbcb706bb128247f7a8672d",
                 "shasum": ""
             },
             "require": {
@@ -399,7 +399,7 @@
                 "issues": "https://github.com/isbnlab/isbnlab-php/issues",
                 "source": "https://github.com/isbnlab/isbnlab-php"
             },
-            "time": "2026-12-09T05:36:03+00:00"
+            "time": "2026-12-28T23:40:26+00:00"
         },
         {
             "name": "psr/cache",
