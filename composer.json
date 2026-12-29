@@ -10,7 +10,7 @@
         "php": ">=8.4",
         "ext-ctype": "*",
         "ext-iconv": "*",
-        "isbnlab/isbnlab-php": "^0.7.0",
+        "isbnlab/isbnlab-php": "^0.8.0",
         "symfony/asset": "7.4.*",
         "symfony/console": "7.4.*",
         "symfony/dotenv": "7.4.*",
