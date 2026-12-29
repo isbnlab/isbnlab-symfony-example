@@ -15,7 +15,7 @@ It shows how to:
 
 ## Run it
 
-You need PHP 8.2 or later and Composer.
+You need PHP 8.4 or later and Composer.
 
 1. Clone the repository and install:
 
