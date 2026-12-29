@@ -9,12 +9,17 @@ permissions:
 
 jobs:
   phpunit:
+    name: PHP ${{ matrix.php }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.4', '8.5', '8.6']
     steps:
       - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.4'
+          php-version: ${{ matrix.php }}
           extensions: curl, mbstring
       - run: composer install --no-interaction --no-progress
       - run: bin/console lint:twig templates
